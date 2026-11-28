@@ -71,7 +71,7 @@ h1{font-weight:300;font-size:1.5rem;letter-spacing:-.01em;margin:0}
     <p class="hint" id="hint">Always on air. Tides rise from still, cold ambient into 2-step and fall back. Everything is generated in real time. Everything is in sync worldwide, even when offline.</p>
   </div>
 
-  <footer class="foot"><a href="https://github.com/phonk/galaverna">source on github</a><span aria-hidden="true">·</span><a href="https://phonk.github.io/" target="_blank" rel="noopener">phonk</a><span aria-hidden="true">·</span><a href="https://alessandrobonino.com/" target="_blank" rel="noopener">alessandro bonino</a><span aria-hidden="true">·</span><span id="ver">v31</span></footer>
+  <footer class="foot"><a href="https://github.com/phonk/galaverna">source on github</a><span aria-hidden="true">·</span><a href="https://phonk.github.io/" target="_blank" rel="noopener">phonk</a><span aria-hidden="true">·</span><a href="https://alessandrobonino.com/" target="_blank" rel="noopener">alessandro bonino</a><span aria-hidden="true">·</span><span id="ver">v32</span></footer>
 </div>
 
 <script>
@@ -175,7 +175,7 @@ h1{font-weight:300;font-size:1.5rem;letter-spacing:-.01em;margin:0}
   let ac = null, mix, master, bed, noiseBuf, crackleBuf, irBuf;
   let decks = [], cur = 0, curL = 96, curT = 16, trackNo = 0;
   let step = 0, nextTime = 0, baseBpm = 114, t0 = 0, bpmNow = 114;
-  const VER = 'v31', LITE = window.matchMedia('(pointer: coarse)').matches;
+  const VER = 'v32', LITE = window.matchMedia('(pointer: coarse)').matches;
   let playing = false, worker = null, fallbackTimer = null, silentEl = null;
   /* the tide: 0 is onde, 1 is nebbia */
   let x = 0.04, dry = false;
@@ -235,12 +235,11 @@ h1{font-weight:300;font-size:1.5rem;letter-spacing:-.01em;margin:0}
       this.chordBus = g(1); this.chordBus.connect(this.duck);
       this.drive = g(2); this.dirt = ac.createWaveShaper();
       { const dc = new Float32Array(1025); for (let k = 0; k < 1025; k++) { const v = (k / 512 - 1) * 3; dc[k] = Math.tanh(v + 0.18 * v * v); } this.dirt.curve = dc; this.dirt.oversample = LITE ? 'none' : '2x'; }
-      const dirtOut = g(0.34), hp = bq('highpass', 35, 0.5), dirtLP = bq('lowpass', 3200, 0.5), dirtDip = bq('peaking', 2600, 1);
-      dirtDip.gain.value = -3;   /* the dirt is all in the upper mids: round it off, so it growls instead of biting (harsh on phone speakers) */
+      const dirtOut = g(0.34), hp = bq('highpass', 35, 0.5);
       this.warb = ac.createDelay(0.2); this.warb.delayTime.value = 0.03;
       this.warbDepth = g(1); this.warbDepth.connect(this.warb.delayTime);
       lfo(rnd(0.35, 0.6), 0.0028, this.warbDepth); lfo(rnd(0.07, 0.13), 0.006, this.warbDepth); lfo(rnd(6, 8.5), 0.00006, this.warbDepth);
-      this.drive.connect(this.dirt); this.dirt.connect(dirtLP); dirtLP.connect(dirtDip); dirtDip.connect(dirtOut); dirtOut.connect(hp); hp.connect(this.warb);
+      this.drive.connect(this.dirt); this.dirt.connect(dirtOut); dirtOut.connect(hp); hp.connect(this.warb);
       const phDepth = g(600); { const o = ac.createOscillator(); o.frequency.value = rnd(0.05, 0.2); o.connect(phDepth); o.start(); this.keep.push(o); }
       let node = this.warb;
       for (let k = 0; k < 4; k++) { const ap = bq('allpass', 900 + k * 500, 0.7); phDepth.connect(ap.frequency); node.connect(ap); node = ap; }
@@ -537,7 +536,7 @@ h1{font-weight:300;font-size:1.5rem;letter-spacing:-.01em;margin:0}
       const cut = clamp(tr.cut * lerp(0.75, 1, k) * Math.pow(2, drift) * rnd(0.82, 1.2), 140, 5000);
       const dec = lerp(Math.max(tr.decay, 0.3) * 1.4, tr.decay, k), fdec = lerp(Math.max(tr.fDecay, 0.3), tr.fDecay, k), att = lerp(0.02, 0.004, k);
       const f = ac.createBiquadFilter(); f.type = tr.stabType; f.Q.value = tr.stabType === 'bandpass' ? tr.q * 0.4 : tr.q;
-      f.frequency.setValueAtTime(Math.min(cut + tr.envAmt * lerp(0.3, 1, k) * vel, 4000), t); f.frequency.exponentialRampToValueAtTime(cut, t + fdec);
+      f.frequency.setValueAtTime(Math.min(cut + tr.envAmt * lerp(0.3, 1, k) * vel, 9000), t); f.frequency.exponentialRampToValueAtTime(cut, t + fdec);
       const gn = ac.createGain(), n = tr.chord.length * 2, end = t + dec * 3 + 0.2;
       gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(vel * 0.3 / Math.sqrt(n), t + att); gn.gain.setTargetAtTime(0, t + att + 0.004, dec / 3);
       for (const iv of tr.chord) for (const d of [-tr.detune, tr.detune]) {
@@ -597,7 +596,7 @@ h1{font-weight:300;font-size:1.5rem;letter-spacing:-.01em;margin:0}
       root, base, bassBase: 31 + ((root + 5) % 12),
       chord: pick(CHORDS), voicing: pick(VOICINGS), mel: pick(MELS), melBars: pick([8, 16]), floor: pick(FLOOR), prog,
       stab: [b1, b2], wave: chance(0.75) ? 'sawtooth' : 'square', detune: rnd(4, 14), stabType: chance(0.7) ? 'lowpass' : 'bandpass',
-      cut: rnd(280, 800), envAmt: rnd(600, 2400), q: rnd(1.5, 5),   /* a resonant sweep through the upper mids, then overdrive, bites hard on a phone: keep it lower and softer */
+      cut: rnd(280, 800), envAmt: rnd(700, 3200), q: rnd(2, 8),
       decay: long ? rnd(0.45, 0.9) : rnd(0.09, 0.3), fDecay: long ? rnd(0.25, 0.6) : rnd(0.06, 0.25),
       p1: rnd(6, 11), p2: rnd(15, 24), ph: rnd(0, 6.28), drive: rnd(2.5, 7), grit: rnd(0.15, 0.5), warble: rnd(0.6, 1.6),
       delaySteps: pick([3, 3, 3, 2, 6]), fb: rnd(0.36, 0.52), fbPeriod: rnd(9, 17), fbTone: rnd(1400, 3200),
