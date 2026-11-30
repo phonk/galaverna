@@ -12,7 +12,9 @@ Galaverna is the Italian word for hoarfrost: the ice that fog leaves on branches
 
 ## Listen
 
-Tap the page to tune in, tap again to tune out. There is nothing else to set.
+Tap the page to tune in, tap again to tune out.
+
+Under the music, **sound** opens four quiet sliders: a volume of its own, under the phone's, and three gentle bands, low, mid and high, that start at zero in the middle. They are remembered on your device; a double click puts a slider back.
 
 Every half hour of the clock is one tide. At low tide the music is still: pads held off the ground, wind, glass, a slow pulse on the sub. As it rises the hats come in, then the snare, then a kick with a sub under it. Every track has its own two-bar rhythm: the usual skip, half time, a snare pushed early or late, three against the bar. The drums are struck metal, sparse, and played by hands. Then it all falls back.
 
@@ -28,7 +30,7 @@ It works like [etere](https://phonk.github.io/etere/). Every half hour of the wo
 
 ## What you see
 
-A tide gauge. The blue line is the water: it stands where the tide is, and its shape is the chord that is sounding. Everything the music does leaves a line behind at that level, and the lines sink and fade. The kicks leave their notches, the glass leaves grains of frost.
+A tide gauge, in three dimensions. The bright line is the water: it stands where the tide is, and its shape is the chord that is sounding, with the track's progress in blue along it. Everything the music does leaves a line behind, and the lines drift away from the water, sink and keep breathing. The kicks leave their notches, the glass leaves grains of frost. The camera wanders among them, slowly and without ever repeating itself, even when the radio is off. With reduced motion turned on, it stays still.
 
 ## Notes
 
